@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>聖夜の贈り物を探し出せ</title>
+<meta name="claude:search" content="ゲームのクエスト受注画面のような、クリスマスのメッセージページ。雪が降る夜空の下でクエストを受注し、達成条件にチェックを入れていくと報酬が明かされる。RPGのクエストボード、クリスマスカード、宝探しの手紙のような見た目。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#0b1a2e;--deep:#06101e;--gold:#f2c14e;--red:#d7263d;--green:#1f7a4d;--ink:#f6f1e3;--dim:#b9c3d4;--panel:#10233d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#17345a 0%,var(--night) 45%,var(--deep) 100%) fixed;color:var(--ink);font:16px/1.7 "DotGothic16",system-ui,sans-serif;overflow-x:clip}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:28px 16px 64px}
+
+/* lights */
+.lights{display:flex;justify-content:space-between;padding:0 4px;margin-bottom:10px;position:relative}
+.lights::before{content:"";position:absolute;left:0;right:0;top:4px;height:2px;background:#2b3f22;border-radius:2px}
+.lights i{width:12px;height:16px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;margin-top:4px;animation:blink 1.6s infinite;position:relative}
+.lights i:nth-child(4n+1){background:var(--red);color:var(--red)}
+.lights i:nth-child(4n+2){background:var(--gold);color:var(--gold);animation-delay:.4s}
+.lights i:nth-child(4n+3){background:#3fd17a;color:#3fd17a;animation-delay:.8s}
+.lights i:nth-child(4n){background:#5aa9ff;color:#5aa9ff;animation-delay:1.2s}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 12px 2px currentColor}50%{opacity:.35;box-shadow:none}}
+
+/* intro / envelope */
+#intro{min-height:calc(100vh - 80px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px}
+.tree{width:min(62vw,240px);height:auto;filter:drop-shadow(0 0 24px rgba(242,193,78,.35))}
+.notice{font-family:"Press Start 2P",monospace;font-size:12px;color:var(--gold);letter-spacing:.04em;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.4}}
+h1{font-size:clamp(26px,7vw,40px);line-height:1.15;margin:0;text-shadow:0 3px 0 #000,0 0 20px rgba(242,193,78,.4)}
+button{font:inherit;cursor:pointer}
+.accept{min-height:52px;padding:10px 30px;font-size:18px;color:#1a0d00;background:var(--gold);border:3px solid #fff3c8;border-radius:6px;box-shadow:0 5px 0 #9a6f12,0 0 30px rgba(242,193,78,.5);transition:transform .1s}
+.accept:active{transform:translateY(4px);box-shadow:0 1px 0 #9a6f12}
+.accept:focus-visible,.cond button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* quest window */
+#quest{display:none}
+#quest.on{display:block;animation:open .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes open{from{transform:scaleY(.05);opacity:0}to{transform:none;opacity:1}}
+.win{background:linear-gradient(180deg,#14304f,#0d1f36);border:4px solid #fff;outline:4px solid #0a1424;box-shadow:0 0 0 8px var(--red),0 20px 50px rgba(0,0,0,.6);border-radius:8px;padding:22px 18px 20px;margin:12px 8px 0;position:relative}
+.win::before,.win::after{content:"";position:absolute;top:-22px;width:34px;height:34px;background:radial-gradient(circle at 35% 35%,#ff6b6b,var(--red) 60%,#7a0f1c);border-radius:50%;box-shadow:0 0 0 3px #fff}
+.win::before{left:-20px}.win::after{right:-20px}
+.head{text-align:center;border-bottom:2px dashed rgba(255,255,255,.35);padding-bottom:14px;margin-bottom:6px}
+.head .en{font-family:"Press Start 2P",monospace;font-size:11px;color:var(--dim);margin:0 0 8px}
+.head .ev{font-family:"Press Start 2P",monospace;font-size:clamp(12px,3.6vw,15px);color:var(--gold);margin:0}
+dl{margin:0}
+.row{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.row:last-child{border:0}
+dt{display:inline-block;font-size:13px;color:#1a0d00;background:var(--gold);padding:0 10px;border-radius:3px;margin-bottom:6px}
+dd{margin:0;font-size:17px}
+.title{font-size:clamp(19px,5.4vw,23px);line-height:1.35}
+.stars{color:var(--gold);letter-spacing:.1em;font-size:15px;display:block}
+.hint{font-size:clamp(22px,6.4vw,28px);color:#fff;text-shadow:0 0 14px rgba(255,255,255,.5);line-height:1.3}
+.cond{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cond button{width:100%;min-height:48px;display:flex;align-items:center;gap:12px;text-align:start;background:rgba(255,255,255,.06);color:var(--ink);border:2px solid rgba(255,255,255,.25);border-radius:6px;padding:8px 12px;font-size:16px;transition:background .2s,border-color .2s}
+.cond .box{flex:none;width:24px;height:24px;border:2px solid var(--ink);border-radius:3px;display:grid;place-items:center;font-size:16px;color:transparent}
+.cond button[aria-pressed=true]{background:rgba(31,122,77,.35);border-color:#3fd17a}
+.cond button[aria-pressed=true] .box{background:#3fd17a;border-color:#3fd17a;color:#062012}
+.cond button[aria-pressed=true] .t{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.5)}
+.progress{height:10px;background:rgba(255,255,255,.12);border-radius:5px;margin-top:10px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .5s}
+.reward{font-family:"Press Start 2P",monospace;font-size:22px;color:var(--gold);letter-spacing:.2em}
+.reward.open{font-family:"DotGothic16",sans-serif;letter-spacing:0;font-size:18px;color:#fff;animation:open .5s}
+.memo{color:var(--dim)}
+
+/* next event */
+.next{margin:36px 8px 0;text-align:center;padding:22px 16px;border:2px solid var(--gold);border-radius:8px;background:rgba(215,38,61,.18)}
+.next .lab{font-family:"Press Start 2P",monospace;font-size:10px;color:var(--gold);margin:0 0 10px}
+.next .date{font-size:clamp(34px,10vw,48px);line-height:1;margin:0;color:#fff}
+.next .fes{font-size:clamp(19px,5.4vw,24px);margin:10px 0 4px}
+.next .cd{font-size:15px;color:var(--dim);margin:0 0 12px}
+.next .call{font-size:17px;margin:0}
+.merry{text-align:center;margin-top:34px}
+.merry p{font-family:"Press Start 2P",monospace;margin:0;line-height:1.8}
+.merry .m1{font-size:clamp(16px,5vw,22px);color:var(--red);text-shadow:2px 2px 0 #fff}
+.merry .m2{font-size:clamp(12px,3.6vw,15px);color:#3fd17a;margin-top:8px}
+
+/* clear overlay */
+#clear{position:fixed;inset:0;z-index:5;display:none;place-items:center;background:rgba(3,8,16,.82);padding:20px}
+#clear.on{display:grid;animation:fade .4s}
+@keyframes fade{from{opacity:0}}
+#clear .box2{text-align:center;max-width:420px}
+#clear .qc{font-family:"Press Start 2P",monospace;font-size:clamp(20px,6.5vw,30px);color:var(--gold);text-shadow:0 0 20px rgba(242,193,78,.8);margin:0 0 16px;animation:zoom .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes zoom{from{transform:scale(3);opacity:0}}
+#clear p{font-size:18px;margin:0 0 22px}
+#finale{position:fixed;inset:0;z-index:5;display:none;place-items:center;padding:20px;overflow:hidden;background:radial-gradient(90% 70% at 50% 30%,#1d4a7a 0%,#0b1a2e 55%,#040a14 100%)}
+#finale.on{display:grid;animation:fade .6s}
+.moon{position:absolute;top:6%;right:10%;width:90px;height:90px;border-radius:50%;background:#fff6d8;box-shadow:0 0 60px 20px rgba(255,240,190,.35)}
+.sleigh{position:absolute;top:12%;left:-240px;width:220px;animation:fly 7s linear .3s infinite}
+@keyframes fly{from{transform:translate(0,30px)}to{transform:translate(calc(100vw + 480px),-40px)}}
+.fin{position:relative;text-align:center;max-width:420px}
+.gift{width:130px;height:130px;filter:drop-shadow(0 0 30px rgba(242,193,78,.6))}
+.gift .lid{transform-origin:60px 48px;animation:lid 1s cubic-bezier(.3,1.6,.5,1) .4s both}
+@keyframes lid{to{transform:translate(18px,-26px) rotate(18deg)}}
+.mc{font-family:"Press Start 2P",monospace;font-size:clamp(15px,4.8vw,22px);color:var(--gold);margin:8px 0 10px;text-shadow:0 0 18px rgba(242,193,78,.8);animation:pulse 2s infinite}
+#finale h2{font-size:clamp(26px,7.4vw,36px);line-height:1.2;margin:0 0 14px;text-shadow:0 3px 0 #000}
+.msg{font-size:18px;margin:0 0 10px}.msg b{color:#ff8b98;font-weight:normal}
+.see{font-family:"Press Start 2P",monospace;font-size:11px;color:#3fd17a;margin:0 0 22px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+<main>
+  <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <section id="intro">
+    <svg class="tree" viewBox="0 0 120 150" aria-hidden="true" shape-rendering="crispEdges">
+      <polygon points="60,6 64,16 75,16 66,22 69,33 60,26 51,33 54,22 45,16 56,16" fill="#f2c14e"/>
+      <polygon points="60,28 88,62 32,62" fill="#1f7a4d"/>
+      <polygon points="60,46 98,92 22,92" fill="#18693f"/>
+      <polygon points="60,70 108,126 12,126" fill="#135a35"/>
+      <rect x="52" y="126" width="16" height="16" fill="#6b3d1f"/>
+      <circle cx="50" cy="56" r="3.5" fill="#d7263d"/><circle cx="70" cy="58" r="3.5" fill="#5aa9ff"/>
+      <circle cx="42" cy="84" r="3.5" fill="#f2c14e"/><circle cx="62" cy="80" r="3.5" fill="#d7263d"/><circle cx="80" cy="86" r="3.5" fill="#3fd17a"/>
+      <circle cx="32" cy="118" r="3.5" fill="#5aa9ff"/><circle cx="54" cy="110" r="3.5" fill="#f2c14e"/><circle cx="74" cy="116" r="3.5" fill="#d7263d"/><circle cx="92" cy="118" r="3.5" fill="#f2c14e"/>
+      <rect x="18" y="132" width="22" height="14" fill="#d7263d"/><rect x="27" y="132" width="4" height="14" fill="#f2c14e"/>
+      <rect x="80" y="134" width="20" height="12" fill="#5aa9ff"/><rect x="88" y="134" width="4" height="12" fill="#fff"/>
+    </svg>
+    <p class="notice">! NEW QUEST ARRIVED !</p>
+    <h1>あなた宛てに<br>クエストが届いています</h1>
+    <button class="accept" id="accept" type="button">クエストを受注する</button>
+  </section>
+
+  <section id="quest" aria-live="polite">
+    <div class="win">
+      <div class="head">
+        <p class="en">QUEST INFORMATION</p>
+        <p class="ev">★ CHRISTMAS EVENT ★</p>
+      </div>
+      <dl>
+        <div class="row"><dt>クエスト名</dt><dd class="title"><span class="stars">★☆☆☆☆</span>聖夜の贈り物を探し出せ！</dd></div>
+        <div class="row"><dt>依頼主</dt><dd>あなたのヒーロー</dd></div>
+        <div class="row"><dt>クエスト内容</dt><dd class="hint">テーブルの下を<br>見てみよう</dd></div>
+        <div class="row"><dt>達成条件</dt><dd>
+          <ul class="cond" id="cond"></ul>
+          <div class="progress"><span id="bar"></span></div>
+        </dd></div>
+        <div class="row"><dt>報酬</dt><dd><span class="reward" id="reward">？？？</span></dd></div>
+        <div class="row"><dt>備考</dt><dd class="memo">本クエスト終了後も、<br>まだイベントは終わらない……。</dd></div>
+      </dl>
+    </div>
+
+    <div class="next">
+      <p class="lab">NEXT EVENT</p>
+      <p class="date">12.26</p>
+      <p class="fes">クリスマス後夜祭 開催決定！！</p>
+      <p class="cd">開催まで あと 6 日</p>
+    </div>
+
+    <div class="merry">
+      <p class="m1">MERRY CHRISTMAS!!</p>
+      <p class="m2">GOOD LUCK!!</p>
+    </div>
+  </section>
+</main>
+
+<div id="clear" role="dialog" aria-modal="true" aria-labelledby="qc">
+  <div class="box2">
+    <p class="qc" id="qc">QUEST CLEAR!</p>
+    <p>報酬：最高のクリスマス<br>と、あなたのヒーローからの贈り物</p>
+    <button class="accept" id="close" type="button">報酬を受け取る</button>
+  </div>
+</div>
+
+<div id="finale" role="dialog" aria-modal="true" aria-labelledby="fin-t">
+  <div class="moon" aria-hidden="true"></div>
+  <svg class="sleigh" viewBox="0 0 220 60" aria-hidden="true">
+    <g fill="#f6f1e3">
+      <path d="M10 38c6-10 14-12 22-10l6-10 3 2-4 9c6 2 8 6 8 10H14z"/><path d="M28 14l-4-8M32 14l2-9" stroke="#f6f1e3" stroke-width="2"/>
+      <path d="M58 38c6-10 14-12 22-10l6-10 3 2-4 9c6 2 8 6 8 10H62z"/><path d="M76 14l-4-8M80 14l2-9" stroke="#f6f1e3" stroke-width="2"/>
+      <path d="M44 34h18M92 34h22" stroke="#f6f1e3" stroke-width="1.5"/>
+      <path d="M114 22h56c10 0 14 6 14 14v4h-64c-6 0-8-4-8-8z" fill="#d7263d"/>
+      <path d="M112 48h76c6 0 8-4 8-8" fill="none" stroke="#f2c14e" stroke-width="3"/>
+      <circle cx="150" cy="14" r="7" fill="#f6d2b4"/><path d="M142 12l8-12 8 12z" fill="#d7263d"/><circle cx="150" cy="0" r="2.5"/>
+      <rect x="160" y="10" width="14" height="12" fill="#3fd17a"/><rect x="166" y="10" width="2" height="12" fill="#f2c14e"/>
+    </g>
+  </svg>
+  <div class="fin">
+    <svg class="gift" viewBox="0 0 120 120" aria-hidden="true">
+      <g class="lid"><rect x="14" y="38" width="92" height="20" rx="3" fill="#e8384f"/><rect x="54" y="38" width="12" height="20" fill="#f2c14e"/>
+        <path d="M60 38c-14-22-34-14-22-2zM60 38c14-22 34-14 22-2z" fill="none" stroke="#f2c14e" stroke-width="6"/></g>
+      <rect x="20" y="58" width="80" height="54" rx="3" fill="#d7263d"/><rect x="54" y="58" width="12" height="54" fill="#f2c14e"/>
+    </svg>
+    <p class="mc">MERRY CHRISTMAS</p>
+    <h2 id="fin-t">クリスマスは、<br>まだ終わらない！</h2>
+    <p class="msg">贈り物、見つけてくれてありがとう。<br>12月26日の<b>クリスマス後夜祭</b>も<br>一緒に楽しもうね！</p>
+    <p class="see">See you on 12.26</p>
+    <button class="accept" id="fin-close" type="button">後夜祭を楽しみに待つ</button>
+  </div>
+</div>
+
+<script>
+{
+const conds=['隠された贈り物を発見する','最高の前夜祭を楽しむ'];
+const hot=window.claude&&window.claude.hot;
+let state={started:false,done:[false,false],cleared:false};
+const $=id=>document.getElementById(id);
+const ul=$('cond'),bar=$('bar'),reward=$('reward');
+
+function save(){hot&&hot.snapshot&&hot.snapshot(()=>state);try{localStorage.setItem('xmasQuest2',JSON.stringify(state))}catch(e){}}
+
+function render(){
+  $('intro').style.display=state.started?'none':'';
+  $('quest').classList.toggle('on',state.started);
+  ul.innerHTML=conds.map((c,i)=>`<li><button type="button" data-i="${i}" aria-pressed="${state.done[i]}"><span class="box">✓</span><span class="t">${c}</span></button></li>`).join('');
+  const n=state.done.filter(Boolean).length;
+  bar.style.width=(n/conds.length*100)+'%';
+  if(state.cleared){reward.textContent='最高のクリスマス ＆ ヒーローからの贈り物';reward.classList.add('open')}
+  else{reward.textContent='？？？';reward.classList.remove('open')}
+}
+
+$('accept').addEventListener('click',()=>{state.started=true;save();render();scrollTo({top:0})});
+
+ul.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=+b.dataset.i;state.done[i]=!state.done[i];
+  const all=state.done.every(Boolean);
+  if(all&&!state.cleared){state.cleared=true;$('clear').classList.add('on');$('close').focus();burst()}
+  if(!all)state.cleared=false;
+  save();render();
+});
+$('close').addEventListener('click',()=>{$('clear').classList.remove('on');$('finale').classList.add('on');$('fin-close').focus();setTimeout(burst,500)});
+$('fin-close').addEventListener('click',()=>$('finale').classList.remove('on'));
+
+/* snow */
+const sc=$('snow'),sx=sc.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let flakes=[],W=0,H=0;
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;for(const c of[sc,$('confetti')]){c.width=W*d;c.height=H*d;c.getContext('2d').setTransform(d,0,0,d,0,0)}
+  flakes=Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.4+.6,s:Math.random()*.6+.3,w:Math.random()*Math.PI*2}))}
+addEventListener('resize',size);size();
+function snow(){
+  sx.clearRect(0,0,W,H);sx.fillStyle='rgba(255,255,255,.85)';
+  for(const f of flakes){f.y+=f.s;f.w+=.01;f.x+=Math.sin(f.w)*.4;if(f.y>H){f.y=-4;f.x=Math.random()*W}
+    sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill()}
+  if(!reduce)requestAnimationFrame(snow);
+}
+snow();
+
+/* confetti */
+const cc=$('confetti'),cx=cc.getContext('2d');
+let bits=[];
+function burst(){
+  if(reduce)return;
+  const cols=['#d7263d','#f2c14e','#3fd17a','#5aa9ff','#ffffff'];
+  bits=Array.from({length:160},()=>({x:W/2,y:H/2,vx:(Math.random()-.5)*14,vy:Math.random()*-14-4,s:Math.random()*6+4,c:cols[Math.floor(Math.random()*5)],a:Math.random()*6,life:0}));
+  requestAnimationFrame(fly);
+}
+function fly(){
+  cx.clearRect(0,0,W,H);
+  bits=bits.filter(b=>b.life<180&&b.y<H+20);
+  for(const b of bits){b.vy+=.35;b.vx*=.99;b.x+=b.vx;b.y+=b.vy;b.a+=.2;b.life++;
+    cx.save();cx.translate(b.x,b.y);cx.rotate(b.a);cx.fillStyle=b.c;cx.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);cx.restore()}
+  if(bits.length)requestAnimationFrame(fly);else cx.clearRect(0,0,W,H);
+}
+
+function start(d){
+  if(d&&d.done&&d.done.length===conds.length)state=d;
+  else{try{const s=JSON.parse(localStorage.getItem('xmasQuest2'));if(s&&s.done&&s.done.length===conds.length)state=s}catch(e){}}
+  render();
+}
+hot&&hot.ready?hot.ready(start):start(hot&&hot.data);
+}
+</script>
+</body>
+</html>
